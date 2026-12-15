@@ -1,0 +1,26 @@
+6. Valide a correspondência entre modelo e código
+
+A implementação em C# foi construída a partir do modelo de classes UML do Sistema de Gestão de Biblioteca Universitária, 
+mantendo correspondência direta entre as entidades, os relacionamentos e as regras de negócio definidas
+
+A classe Livro (em Livro.cs) reflete os atributos de identificação (_isbn, _titulo, _autor) e a composição com Exemplar 
+(Exemplar.cs e EstadoConservacao.cs). No código, a lista interna de exemplares é encapsulada em List<Exemplar> e exposta 
+como IReadOnlyList<Exemplar>, garantindo que novos exemplares sejam adicionados apenas por métodos de domínio 
+(AdicionarExemplar), enquanto os métodos PossuiExemplarDisponivel() e TodosExemplaresEmprestados() apoiam diretamente as 
+regras de empréstimo e reserva
+
+A hierarquia de Membro (em Membro.cs) foi modelada como classe abstrata com as subclasses Aluno, Professor e Funcionario. 
+Durante a passagem do modelo para o código, registrou-se um ajuste de design: em vez de tratar o tipo de membro apenas como 
+um campo textual simples, a especialização passou a ser expressa por herança e polimorfismo por meio de TipoMembro, 
+PrazoDiasPadrao (14 dias) e CalcularMulta(int diasAtraso) por dia corrido de atraso, além do controle do limite de 3 
+empréstimos simultâneos ativos em PodeRealizarEmprestimo()
+
+As classes Emprestimo (Emprestimo.cs) e Reserva (Reserva.cs) representam os fluxos transacionais do domínio. Em Emprestimo,
+o cálculo de dias corridos de atraso e a finalização da devolução atualizam o estado do Exemplar e aplicam a multa calculada 
+pelo Membro. Em Reserva, foram incluídos o estado Ativa e o método Cancelar() para refletir o ciclo de vida da reserva, 
+respeitando a regra de que a reserva só ocorre quando não há exemplar disponível no momento da solicitação
+
+A classe SistemaBiblioteca (SistemaBiblioteca.cs) centraliza as coleções em memória (List<Livro>, List<Membro>, 
+List<Emprestimo> e List<Reserva>), recebe arrays (string[] em AdicionarExemplares e Membro[] no Program.cs) e dispara 
+OperacaoBibliotecaException (junto com exceções de argumento inválido) nos pontos críticos para impedir violações de regra 
+de negócio ou estados inconsistentes
